@@ -229,6 +229,25 @@ DEVICES = [
         'galaga',
         'CMF Phone 2 Pro',
         {
+            'stage1': PayloadStage(
+                'stage1',
+                0xFFFF00005077A8C0, # mmc_do_trim(), eMMC-only
+                0xFFFF0000507076BC, # bl platform_init()
+                description='Pre-platform initialization stage',
+            ),
+            'stage2': PayloadStage(
+                'stage2',
+                0xFFFF00005077AE40, # mmc_set_write_protect()+4, eMMC-only
+                0xFFFF000050710910, # bl notify_enter_fastboot()
+                description='Pre-fastboot initialization stage',
+            ),
+            'stage3': PayloadStage(
+                'stage3',
+                0xFFFF000050777820, # mmc_set_boot_part()+4, eMMC-only
+                0xFFFF00005071092C, # bl dprintf("%s:%d: Notify boot linux.\n")
+                description='Linux initialization stage',
+            ),
+
             'sec_get_vfy_policy': PatchStage(
                 'sec_get_vfy_policy',
                 pattern='88 17 40 b9 08 02 00 34',

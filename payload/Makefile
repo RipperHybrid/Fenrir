@@ -9,7 +9,8 @@ DEVICES_DIR := devices
 LINKER_SCRIPT := $(COMMON_DIR)/linker.x
 
 CFLAGS := -Os -march=armv9-a -ffreestanding -fno-stack-protector
-CFLAGS += -fno-pic -fno-pie -mcmodel=large -I$(COMMON_DIR) -I$(DEVICES_DIR)
+CFLAGS += -fno-pic -fno-pie -mcmodel=large -ffunction-sections -fdata-sections
+CFLAGS += -I$(COMMON_DIR) -I$(DEVICES_DIR)
 ASFLAGS := -march=armv9-a
 
 DEVICE ?= pacman
@@ -68,7 +69,7 @@ $(1): $$($(1)_TARGET).bin
 $$($(1)_TARGET).bin: $$($(1)_ALL_OBJECTS)
 	@mkdir -p $$(@D)
 	sed 's/BASE_ADDRESS/$$($(1)_BASE)/g' $(LINKER_SCRIPT) > $$(BUILD_DIR)/$(DEVICE_LOWER)/$(1)/linker_resolved.x
-	$(LD) -T $$(BUILD_DIR)/$(DEVICE_LOWER)/$(1)/linker_resolved.x -nostdlib -static -no-pie -o $$($(1)_TARGET).elf $$($(1)_ALL_OBJECTS)
+	$(LD) -T $$(BUILD_DIR)/$(DEVICE_LOWER)/$(1)/linker_resolved.x -nostdlib -static -no-pie -Wl,--gc-sections -o $$($(1)_TARGET).elf $$($(1)_ALL_OBJECTS)
 	$(OBJCOPY) -O binary $$($(1)_TARGET).elf $$($(1)_TARGET).bin
 	@echo "$(1) payload size: $$$$(wc -c < $$($(1)_TARGET).bin) bytes ($(DEVICE))"
 

@@ -1,0 +1,116 @@
+name: Build Fenrir
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: payload = patch + payload stages, patch-only = patches only
+        required: true
+        default: payload
+        type: choice
+        options:
+          - payload
+          - patch-only
+      lk_name:
+        description: LK filename in bin/, must match device codename
+        required: true
+        default: galaga.bin
+      output_name:
+        description: Output filename, blank uses mode-specific -patch or -payload name
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      MODE: ${{ inputs.mode }}
+      LK_NAME: ${{ inputs.lk_name }}
+      OUTPUT_NAME: ${{ inputs.output_name }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install injector dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Copy LK image
+        shell: bash
+        run: |
+          set -e
+          test -n "$LK_NAME"
+          test -f "bin/$LK_NAME"
+          cp "bin/$LK_NAME" lk-input.bin
+
+      - name: Resolve device and output name
+        id: names
+        shell: bash
+        run: |
+          set -e
+          device_name=$(basename "$LK_NAME")
+          device_name=${device_name%.*}
+          device_lower=$(echo "$device_name" | tr '[:upper:]' '[:lower:]')
+          if [ -n "$OUTPUT_NAME" ]; then
+            file_name="$OUTPUT_NAME"
+          elif [ "$MODE" = "payload" ]; then
+            file_name="${device_lower}-fenrir-payload.bin"
+          else
+            file_name="${device_lower}-fenrir-patch.bin"
+          fi
+          echo "device=$device_name" >> "$GITHUB_OUTPUT"
+          echo "file=$file_name" >> "$GITHUB_OUTPUT"
+
+      - name: Build payload and inject
+        if: ${{ inputs.mode == 'payload' }}
+        shell: bash
+        env:
+          DEVICE: ${{ steps.names.outputs.device }}
+          FINAL_OUTPUT: ${{ steps.names.outputs.file }}
+        run: |
+          set -e
+          chmod +x build.sh inject.sh
+          bash build.sh "$DEVICE" lk-input.bin
+          device_lower=$(echo "$DEVICE" | tr '[:upper:]' '[:lower:]')
+          if [ -e "payload/build/${device_lower}/.no_payload" ]; then
+            echo "Payload build was skipped for $DEVICE"
+            exit 1
+          fi
+          for stage in stage1 stage2 stage3; do
+            payload_file="payload/build/${device_lower}/${stage}/payload.bin"
+            if [ ! -s "$payload_file" ]; then
+              echo "Missing $payload_file"
+              exit 1
+            fi
+          done
+          built="${device_lower}-fenrir.bin"
+          test -f "$built"
+          if [ "$built" != "$FINAL_OUTPUT" ]; then
+            mv "$built" "$FINAL_OUTPUT"
+          fi
+
+      - name: Patch only
+        if: ${{ inputs.mode == 'patch-only' }}
+        shell: bash
+        env:
+          DEVICE: ${{ steps.names.outputs.device }}
+          FINAL_OUTPUT: ${{ steps.names.outputs.file }}
+        run: |
+          set -e
+          python injector/inject.py "$DEVICE" lk-input.bin -o "$FINAL_OUTPUT"
+
+      - name: Upload patched image
+        uses: actions/upload-artifact@v4
+        with:
+          name: fenrir-${{ steps.names.outputs.device }}-${{ inputs.mode }}
+          path: ${{ steps.names.outputs.file }}
+          if-no-files-found: error

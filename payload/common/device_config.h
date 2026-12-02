@@ -8,8 +8,26 @@
 #include "../devices/q25.h"
 #elif DEVICE_lg8n
 #include "../devices/lg8n.h"
+#elif DEVICE_galaga
+#include "../devices/galaga.h"
 #else
 #error "Unknown device. Add your device to device_config.h"
+#endif
+
+#ifndef CUSTOM_FASTBOOT_COMMAND
+#define CUSTOM_FASTBOOT_COMMAND "oem r0rt1z2"
+#endif
+
+#ifndef CUSTOM_FASTBOOT_HANDLER
+#define CUSTOM_FASTBOOT_HANDLER cmd_r0rt1z2
+#endif
+
+#ifndef CUSTOM_FASTBOOT_INFO
+#define CUSTOM_FASTBOOT_INFO "pwned by r0rt1z2"
+#endif
+
+#ifndef CUSTOM_FASTBOOT_VIDEO
+#define CUSTOM_FASTBOOT_VIDEO "r0rt1z2 was here...\n"
 #endif
 
 #ifndef STAGE1_BASE
