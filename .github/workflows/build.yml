@@ -38,12 +38,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ inputs.ref }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.x'
 
@@ -120,7 +120,7 @@ jobs:
           python injector/inject.py "$DEVICE" lk-input.bin -o "$FINAL_OUTPUT"
 
       - name: Upload patched image
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fenrir-${{ steps.names.outputs.device }}-${{ inputs.mode }}
           path: ${{ steps.names.outputs.file }}
