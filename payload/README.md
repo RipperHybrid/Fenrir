@@ -1,10 +1,11 @@
 Folder containing the source code of the payloads used in this PoC.
 
-The payload is divided into 3 different stages that get executed at different times:
+The payload is divided into 3 stages that get executed at different times, plus an optional stage4:
 
 - `stage1`: Gets executed BEFORE LK calls `platform_init()`, which executes platform-specific hardware initialization.
 - `stage2`: Gets executed BEFORE LK emits an enter fastboot event.
 - `stage3`: Gets executed BEFORE LK emits a load linux kernel event.
+- `stage4`: Optional, only built when the device header defines `STAGE4_BASE`. Used on `galaga` for the boot info credit line.
 
 The definitions of each stage can be found in the Makefile. The common folder contains common code that is used across all payloads.
 

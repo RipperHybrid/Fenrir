@@ -8,13 +8,13 @@ on:
         required: true
         default: Master
       mode:
-        description: payload = patch + payload stages, patch-only = patches only
+        description: payload = patch + payload stages, patch = patches only
         required: true
         default: payload
         type: choice
         options:
           - payload
-          - patch-only
+          - patch
       lk_name:
         description: LK filename in bin/, must match device codename
         required: true
@@ -109,8 +109,8 @@ jobs:
             mv "$built" "$FINAL_OUTPUT"
           fi
 
-      - name: Patch only
-        if: ${{ inputs.mode == 'patch-only' }}
+      - name: Patch mode
+        if: ${{ inputs.mode == 'patch' }}
         shell: bash
         env:
           DEVICE: ${{ steps.names.outputs.device }}

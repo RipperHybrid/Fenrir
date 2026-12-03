@@ -84,9 +84,9 @@ Once you have your bootloader image ready, you can build the exploit using the p
 ./build.sh pacman /path/to/your/bootloader.bin
 ```
 
-After building, you should see a new file named `lk.patched` in the root directory. You can now flash this patched bootloader image to your device:
+After building, you should see a new file named `<device>-fenrir.bin` in the root directory. You can now flash this patched bootloader image to your device:
 ```
-./flash.sh
+./flash.sh <device>-fenrir.bin
 ```
 
 > [!NOTE]
@@ -112,7 +112,7 @@ The following devices are listed in this fork. The list is inherited from the or
 | Redmi Note 11T Pro/Pro+/POCO X4 GT/Redmi K50i | `xaga` |
 | Xiaomi 12T | `plato` |
 
-Adding support for a new device isn’t straightforward, but it is possible with some effort and reverse engineering. A good starting point is to check whether your phone’s `bl2_ext` partition is verified.
+Adding support for a new device is covered in [docs/PORTING.md](docs/PORTING.md). A good starting point is to check whether your phone’s `bl2_ext` partition is verified.
 
 If it isn’t, you may be able to use the exploit. You can verify this by examining an `expdb` dump and looking for the `img_auth_required` flag when the partition is being loaded:
 ```
@@ -130,7 +130,7 @@ In addition to patching `sec_get_vfy_policy()`, the included PoC also spoofs the
 Another device known to be affected by this vulnerability is the Vivo X80 Pro. From my previous testing, it didn’t even verify `bl2_ext` despite having a locked bootloader (which makes it even worse).
 
 ## TODO
-- [ ] Add proper porting guide for new devices
+- [x] Add proper porting guide for new devices (see [docs/PORTING.md](docs/PORTING.md))
 - [ ] Fix MMU crashes when modifying memory at runtime
 - [ ] Figure out proper payload appending method
 
