@@ -310,13 +310,21 @@ DEVICES = [
                 match_mode=MatchMode.ALL,
                 description='Force AVB_SLOT_VERIFY_FLAGS_ALLOW_VERIFICATION_ERROR',
             ),
-            'boot_menu_text': PatchStage(
-                'boot_menu_text',
-                pattern='53 65 6c 65 63 74 20 42 6f 6f 74 20 4d 6f 64 65 3a 0a 5b 56 4f 4c 55 4d 45 5f 55 50 20 74 6f 20 73 65 6c 65 63 74 2e 20 20 56 4f 4c 55 4d 45 5f 44 4f 57 4e 20 69 73 20 4f 4b 2e 5d 0a 0a',
-                replacement='53 65 6c 65 63 74 20 42 6f 6f 74 20 4d 6f 64 65 3a 0a 5b 56 4f 4c 55 4d 45 5f 55 50 20 74 6f 20 6d 6f 76 65 2c 20 56 4f 4c 55 4d 45 5f 44 4f 57 4e 20 74 6f 20 73 65 6c 65 63 74 5d 0a 0a',
+            'boot_menu_string': PatchStage(
+                'boot_menu_string',
+                pattern='e1 23 00 91 e0 03 17 aa 1f e9 ff 97 e4 03 00 2a a0 07 00 35 e8 c3 00 91 9c 0c 80 d2 b9 01 80 52 1a 31 00 91 3b 00 80 52 bc 00 c0 f2 05 00 00 14 e8 3f 40 b9 08 59 17 12 1f 01 38 71 41 07 00 54',
+                replacement='0a 53 65 6c 65 63 74 20 42 6f 6f 74 20 4d 6f 64 65 3a 0a 5b 56 4f 4c 55 4d 45 5f 55 50 20 74 6f 20 6d 6f 76 65 2c 20 56 4f 4c 55 4d 45 5f 44 4f 57 4e 20 74 6f 20 73 65 6c 65 63 74 5d 0a 0a 00',
                 partition='lk',
                 match_mode=MatchMode.FIRST,
-                description='Clarify boot menu key actions',
+                description='Store boot menu string with leading blank line in stage4 cave',
+            ),
+            'boot_menu_text': PatchStage(
+                'boot_menu_text',
+                pattern='40 05 00 f0 00 38 1e 91',
+                replacement='60 03 00 b0 00 80 32 91',
+                partition='lk',
+                match_mode=MatchMode.FIRST,
+                description='Print boot menu text from stage4 cave',
             ),
         },
         cert_bypass=CertBypass.OVERRIDE

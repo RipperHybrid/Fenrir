@@ -122,6 +122,6 @@ jobs:
       - name: Upload patched image
         uses: actions/upload-artifact@v7
         with:
-          name: fenrir-${{ steps.names.outputs.device }}-${{ inputs.mode }}
+          name: fenrir-${{ steps.names.outputs.device }}-${{ inputs.mode }}-r${{ github.run_number }}a${{ github.run_attempt }}
           path: ${{ steps.names.outputs.file }}
           if-no-files-found: error
