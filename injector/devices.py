@@ -310,6 +310,14 @@ DEVICES = [
                 match_mode=MatchMode.ALL,
                 description='Force AVB_SLOT_VERIFY_FLAGS_ALLOW_VERIFICATION_ERROR',
             ),
+            'boot_menu_text': PatchStage(
+                'boot_menu_text',
+                pattern='53 65 6c 65 63 74 20 42 6f 6f 74 20 4d 6f 64 65 3a 0a 5b 56 4f 4c 55 4d 45 5f 55 50 20 74 6f 20 73 65 6c 65 63 74 2e 20 20 56 4f 4c 55 4d 45 5f 44 4f 57 4e 20 69 73 20 4f 4b 2e 5d 0a 0a',
+                replacement='53 65 6c 65 63 74 20 42 6f 6f 74 20 4d 6f 64 65 3a 0a 5b 56 4f 4c 55 4d 45 5f 55 50 20 74 6f 20 6d 6f 76 65 2c 20 56 4f 4c 55 4d 45 5f 44 4f 57 4e 20 74 6f 20 73 65 6c 65 63 74 5d 0a 0a',
+                partition='lk',
+                match_mode=MatchMode.FIRST,
+                description='Clarify boot menu key actions',
+            ),
         },
         cert_bypass=CertBypass.OVERRIDE
     ),
