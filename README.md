@@ -9,6 +9,12 @@ The exploit achieves code execution at EL3 and breaks the secure boot chain afte
 >[!CAUTION]
 > **I AM NOT RESPONSIBLE FOR BRICKED DEVICES. This exploit can permanently destroy your phone if something goes wrong.**
 
+## About this fork
+
+This repository is a personal fork of [Fenrir](https://github.com/R0rt1z2/fenrir) by [R0rt1z2](https://github.com/R0rt1z2). All original work and research are credited to the upstream project, and the documentation below still describes that original project.
+
+The changes here are only my device configuration and the additions I wanted for my own use, mainly the `galaga` payload and boot menu changes. This is not an official update, and it does not replace or extend the upstream project.
+
 ## Explanation
 This exploit abuses a flaw in the MediaTek boot chain. When the bootloader is unlocked (seccfg), the Preloader skips verification of the `bl2_ext` partition, even though `bl2_ext` is responsible for verifying everything that comes after it.
 
@@ -87,7 +93,7 @@ After building, you should see a new file named `lk.patched` in the root directo
 > If fastboot mode is not available on your device, you might have to use another method to flash the output image. The provided script assumes fastboot mode is available.
 
 ## Status
-The following devices are currently supported:
+The following devices are listed in this fork. The list is inherited from the original project, with `galaga` maintained for my own device:
 
 | Device | Codename |
 |--------|----------|
