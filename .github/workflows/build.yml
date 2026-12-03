@@ -3,6 +3,10 @@ name: Build Fenrir
 on:
   workflow_dispatch:
     inputs:
+      ref:
+        description: Branch, tag, or commit to build
+        required: true
+        default: Master
       mode:
         description: payload = patch + payload stages, patch-only = patches only
         required: true
@@ -35,6 +39,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -92,6 +98,11 @@ jobs:
               exit 1
             fi
           done
+          stage4_file="payload/build/${device_lower}/stage4/payload.bin"
+          if [ -n "$(grep '^#define STAGE4_BASE' "payload/devices/${device_lower}.h" | awk '{print $3}')" ] && [ ! -s "$stage4_file" ]; then
+            echo "Missing $stage4_file"
+            exit 1
+          fi
           built="${device_lower}-fenrir.bin"
           test -f "$built"
           if [ "$built" != "$FINAL_OUTPUT" ]; then

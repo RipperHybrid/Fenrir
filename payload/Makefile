@@ -40,6 +40,7 @@ endif
 STAGE1_BASE := $(shell grep "^#define STAGE1_BASE" $(DEVICE_HEADER) | awk '{print $$3}')
 STAGE2_BASE := $(shell grep "^#define STAGE2_BASE" $(DEVICE_HEADER) | awk '{print $$3}')
 STAGE3_BASE := $(shell grep "^#define STAGE3_BASE" $(DEVICE_HEADER) | awk '{print $$3}')
+STAGE4_BASE := $(shell grep "^#define STAGE4_BASE" $(DEVICE_HEADER) | awk '{print $$3}')
 
 # ============================================================================
 # STAGE DEFINITIONS
@@ -47,6 +48,9 @@ STAGE3_BASE := $(shell grep "^#define STAGE3_BASE" $(DEVICE_HEADER) | awk '{prin
 STAGES := stage1:$(STAGE1_BASE) \
           stage2:$(STAGE2_BASE) \
           stage3:$(STAGE3_BASE)
+ifneq ($(strip $(STAGE4_BASE)),)
+STAGES += stage4:$(STAGE4_BASE)
+endif
 
 COMMON_SOURCES := $(wildcard $(COMMON_DIR)/*.c)
 STAGE_NAMES := $(foreach stage,$(STAGES),$(word 1,$(subst :, ,$(stage))))
@@ -111,6 +115,7 @@ device-info:
 	@echo "  stage1: $(STAGE1_BASE)"
 	@echo "  stage2: $(STAGE2_BASE)"
 	@echo "  stage3: $(STAGE3_BASE)"
+	@echo "  stage4: $(STAGE4_BASE)"
 
 clean:
 	rm -rf $(BUILD_DIR)

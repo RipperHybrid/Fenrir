@@ -247,6 +247,12 @@ DEVICES = [
                 0xFFFF00005071092C, # bl dprintf("%s:%d: Notify boot linux.\n")
                 description='Linux initialization stage',
             ),
+            'stage4': PayloadStage(
+                'stage4',
+                0xFFFF00005077AC00, # mmc_do_trim()+0x340, eMMC-only
+                0xFFFF00005070D9B4, # bl info screen header
+                description='Bootloader info credit line',
+            ),
 
             'sec_get_vfy_policy': PatchStage(
                 'sec_get_vfy_policy',
