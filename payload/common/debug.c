@@ -1,10 +1,14 @@
 #include "debug.h"
 #include "device_config.h"
 
-int printf(const char *format, ...) {
-    return ((int (*)(const char *, ...))PRINTF_ADDR)(format);
+#define STRINGIFY_IMPL(value) #value
+#define STRINGIFY(value) STRINGIFY_IMPL(value)
+
+// Tail branches keep the argument registers and return address intact.
+__attribute__((naked)) int printf(const char *format, ...) {
+    __asm__("ldr x16, =" STRINGIFY(PRINTF_ADDR) "\nbr x16\n");
 }
 
-int video_printf(const char *format, ...) {
-    return ((int (*)(const char *, ...))VIDEO_PRINTF_ADDR)(format);
+__attribute__((naked)) int video_printf(const char *format, ...) {
+    __asm__("ldr x16, =" STRINGIFY(VIDEO_PRINTF_ADDR) "\nbr x16\n");
 }

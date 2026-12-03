@@ -5,6 +5,7 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[0;33m'
 BLUE='\033[0;34m'
+WHITE='\033[1;37m'
 BOLD='\033[1m'
 NC='\033[0m'
 
@@ -55,15 +56,9 @@ rm -f *.patched
 rm -rf payload/build
 
 echo -e "${YELLOW}Building payload...${NC}"
-(cd payload && make clean && make DEVICE="$DEVICE" all -j$(nproc))
-
-if [ $? -ne 0 ]; then
+if ! (cd payload && make clean && make DEVICE="$DEVICE" all -j$(nproc)); then
    echo -e "${YELLOW}Warning: Payload build failed or skipped. Continuing with patches only...${NC}"
-fi
-
-if [ $? -ne 0 ]; then
-   echo -e "${RED}Build failed${NC}"
-   exit 1
+   rm -rf payload/build
 fi
 
 echo
